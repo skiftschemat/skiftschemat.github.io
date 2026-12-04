@@ -1,0 +1,427 @@
+<!DOCTYPE html>
+<html lang="sv">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Skiftschema O3 2026-12-01 – 2028-01-31</title>
+<style>
+  :root {
+    color-scheme: light;
+    --magenta: #b8337f;
+    --gul: #ffffcc;
+    --gron: #ccffcc;
+    --gra: #c8c8c8;
+    --rod: #d0021b;
+    --mitt: #cfe6ff;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; background: #f3f0f2; color: #111;
+    font-family: "Times New Roman", Times, serif;
+  }
+  .sans { font-family: "Segoe UI", Arial, Helvetica, sans-serif; }
+
+  /* Omslag */
+  header.omslag {
+    background: var(--magenta); color: #fff; text-align: center;
+    padding: 18px 12px 14px;
+    font-family: "Segoe UI", Arial, Helvetica, sans-serif;
+  }
+  .omslag h1 { margin: 0; font-weight: 400; letter-spacing: .02em; font-size: 1.7rem; }
+  .omslag .o3 { font-weight: 700; font-size: 2.2rem; line-height: 1.1; margin: 2px 0; }
+  .omslag .period { font-size: 1rem; opacity: .95; }
+
+  /* Verktygsrad */
+  nav.flikar {
+    display: flex; justify-content: center; gap: 4px; flex-wrap: wrap;
+    background: #fff; border-bottom: 1px solid #ddd; padding: 6px;
+    position: sticky; top: 0; z-index: 5;
+    font-family: "Segoe UI", Arial, Helvetica, sans-serif;
+  }
+  nav.flikar button, .verktyg button, .verktyg select {
+    font: inherit; font-size: .95rem; padding: 6px 12px; border-radius: 6px;
+    border: 1px solid #ccc; background: #fff; cursor: pointer; color: #111;
+  }
+  nav.flikar button.aktiv { background: var(--magenta); color: #fff; border-color: var(--magenta); }
+
+  main { max-width: 760px; margin: 0 auto; padding: 12px 8px 40px; }
+  .sida { background: #fff; padding: 16px 14px 20px; box-shadow: 0 1px 4px rgba(0,0,0,.12); }
+  .dold { display: none !important; }
+
+  .verktyg {
+    display: flex; align-items: center; justify-content: space-between; gap: 6px; flex-wrap: wrap;
+    margin-bottom: 10px; font-family: "Segoe UI", Arial, Helvetica, sans-serif;
+  }
+  .verktyg .mitt { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; }
+  .verktyg label { font-size: .9rem; }
+
+  /* Månadssida */
+  .rubrikrad { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; flex-wrap: wrap; }
+  .rubrikrad h2 { margin: 0 0 4px; font-size: 1.25rem; }
+  .helg { color: var(--rod); font-weight: 700; font-size: .9rem; }
+
+  table.manad { border-collapse: collapse; width: 100%; border: 3px solid #000; font-weight: 700; }
+  table.manad th, table.manad td {
+    border: 1px solid #000; text-align: center; padding: 2px 0; font-size: 1rem; height: 1.6em;
+  }
+  table.manad thead th { font-size: .8rem; }
+  table.manad th.v, table.manad td.v { background: var(--gra); width: 2.2em; }
+  table.manad th.dat, table.manad td.dat { background: var(--gra); width: 2.4em; }
+  table.manad th.dag, table.manad td.dag { background: var(--gron); width: 2.4em; color: #006400; }
+  table.manad th.skifthuvud, table.manad th.lagnr { background: var(--gul); }
+  table.manad td.s { width: 2.4em; }
+  table.manad td.not { text-align: left; padding: 0 4px; font-weight: 400; border-left: 3px solid #000; }
+  table.manad th.not { border-left: 3px solid #000; background: #fff; font-size: .95rem; }
+  table.manad td.not input {
+    width: 100%; border: 0; font: inherit; font-size: .95rem; font-weight: 600; background: transparent; padding: 2px 0;
+    color: #000; -webkit-text-fill-color: #000; opacity: 1;
+  }
+  table.manad td.not input:focus { outline: 2px solid var(--magenta); background: #fff8fc; }
+  tr.rod td.dat, tr.rod td.dag, tr.rod td.s { color: var(--rod); }
+  tr.veckostart td { border-top: 3px solid #000; }
+  td.v { border-top: 3px solid #000 !important; vertical-align: middle; }
+  .mittlag { background: var(--mitt); }
+  tr.idag td.dat, tr.idag td.dag { outline: 3px solid var(--magenta); outline-offset: -3px; }
+  tr.idag td.s.mittlag { background: #a9d2ff; }
+
+  .forklaring { font-size: .8rem; color: #444; margin-top: 8px; font-family: "Segoe UI", Arial, sans-serif; }
+  .backup { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; margin-top: 8px; font-family: "Segoe UI", Arial, sans-serif; }
+  .backup button { font: inherit; font-size: .85rem; padding: 5px 10px; border-radius: 6px; border: 1px solid #ccc; background: #fff; color: #111; cursor: pointer; }
+  #backupStatus { font-size: .85rem; color: #2a6e2a; }
+
+  /* Rotationssida */
+  table.rotation { border-collapse: collapse; border: 3px solid #000; font-size: 1.15rem; margin: 6px 0 22px; }
+  table.rotation th, table.rotation td { border: 1px solid #000; text-align: center; padding: 2px 8px; min-width: 2em; }
+  table.rotation thead th { background: var(--gron); }
+  table.rotation thead th:first-child { background: var(--gul); }
+  table.rotation tbody th { background: var(--gul); text-align: left; font-weight: 400; padding-right: 14px; border-right: 3px solid #000; }
+  table.rotation tr.mittvecka td { background: var(--mitt); }
+  .tider { font-size: 1.15rem; }
+  .tider div { display: flex; max-width: 300px; justify-content: space-between; }
+  .tider small { font-size: .9rem; }
+  h3 { margin: 0 0 6px; font-size: 1.35rem; }
+
+
+  @media (max-width: 480px) {
+    table.manad th, table.manad td { font-size: .9rem; }
+    table.manad td.s, table.manad td.dat, table.manad td.dag { width: 1.9em; }
+    table.manad td.v { width: 1.8em; }
+    .sida { padding: 10px 6px 14px; }
+  }
+  @media print {
+    nav.flikar, .verktyg { display: none; }
+    body { background: #fff; }
+    .sida { box-shadow: none; }
+    header.omslag { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+    table, th, td { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  }
+</style>
+</head>
+<body>
+
+<header class="omslag">
+  <h1>SKIFTSCHEMA</h1>
+  <div class="o3">O3</div>
+  <div class="period">2026-12-01 – 2028-01-31</div>
+</header>
+
+<nav class="flikar">
+  <button data-vy="manad" class="aktiv">Månad</button>
+  <button data-vy="rotation">Skiftschema &amp; tider</button>
+</nav>
+
+<main>
+  <!-- Månadsvy -->
+  <section id="vy-manad" class="sida">
+    <div class="verktyg">
+      <button id="foreg" aria-label="Föregående månad">‹</button>
+      <div class="mitt">
+        <select id="valjManad" aria-label="Välj månad"></select>
+        <button id="idag">Idag</button>
+        <label>Mitt lag
+          <select id="valjLag">
+            <option value="0">–</option>
+            <option>1</option><option>2</option><option>3</option><option>4</option>
+            <option>5</option><option>6</option><option>7</option>
+          </select>
+        </label>
+      </div>
+      <button id="nasta" aria-label="Nästa månad">›</button>
+    </div>
+    <div class="rubrikrad">
+      <h2 id="manadsrubrik"></h2>
+      <span class="helg" id="helgtext"></span>
+    </div>
+    <table class="manad">
+      <thead>
+        <tr>
+          <th class="v" rowspan="2">V</th>
+          <th class="dat" rowspan="2">Dat</th>
+          <th class="dag" rowspan="2">Dag</th>
+          <th class="skifthuvud" colspan="7">Skift</th>
+          <th class="not" rowspan="2">Noteringar</th>
+        </tr>
+        <tr id="lagrad"></tr>
+      </thead>
+      <tbody id="manadskropp"></tbody>
+    </table>
+    <p class="forklaring">Röd rad = sön- eller helgdag. Noteringarna sparas bara i den här webbläsaren och syns bara för dig. Svep åt sidan för att byta månad.</p>
+    <div class="backup">
+      <button id="sparaNot">Spara anteckningar till fil</button>
+      <button id="laddaNot">Återställ från fil</button>
+      <input type="file" id="filNot" accept=".json,application/json" hidden>
+      <span id="backupStatus"></span>
+    </div>
+  </section>
+
+  <!-- Rotation och arbetstider -->
+  <section id="vy-rotation" class="sida dold">
+    <h3>Skiftschema</h3>
+    <table class="rotation">
+      <thead><tr><th></th><th>M</th><th>Ti</th><th>O</th><th>To</th><th>F</th><th>L</th><th>S</th></tr></thead>
+      <tbody id="rotationskropp"></tbody>
+    </table>
+    <h3>Arbetstider</h3>
+    <div class="tider">
+      <div><span>F</span><span>07:00-15:00</span></div>
+      <div><span>E</span><span>15:00-23:00</span></div>
+      <div><span>N</span><span>23:00-07:00</span></div>
+      <div><span>D</span><span>07:30-16:00</span></div>
+      <small>Lunch vid D-turer 11:30-12:00</small>
+    </div>
+    <p class="forklaring" id="lagveckaText"></p>
+  </section>
+
+</main>
+
+<script>
+// 49 dagars rotation för Skiftlag 1 med start tisdag 2026-12-01 (samma som Samakningsschema.gs).
+// Lag k går det lag 1 gick (k-1) veckor tidigare. 'd' = (D).
+const ROT = 'FEENNN--FFd---------DDDDD--DDD-EEENN--FFFEENN---F';
+const START = Date.UTC(2026, 11, 1);
+const FORSTA = { y: 2026, m: 11 }, SISTA = { y: 2028, m: 0 };
+const MANADER = ['Januari','Februari','Mars','April','Maj','Juni','Juli','Augusti','September','Oktober','November','December'];
+const DAGAR = ['S','M','T','O','T','F','L']; // getUTCDay-ordning
+
+function dagIndex(y, m, d) { return Math.round((Date.UTC(y, m, d) - START) / 86400000); }
+function skift(y, m, d, lag) {
+  const i = (((dagIndex(y, m, d) - (lag - 1) * 7) % 49) + 49) % 49;
+  const c = ROT[i];
+  return c === 'd' ? '(D)' : c;
+}
+function isoVecka(y, m, d) {
+  const t = new Date(Date.UTC(y, m, d));
+  const dn = (t.getUTCDay() + 6) % 7;
+  t.setUTCDate(t.getUTCDate() - dn + 3);
+  const forstaTors = new Date(Date.UTC(t.getUTCFullYear(), 0, 4));
+  return 1 + Math.round(((t - forstaTors) / 86400000 - 3 + ((forstaTors.getUTCDay() + 6) % 7)) / 7);
+}
+function pask(y) { // Gauss/Meeus
+  const a = y % 19, b = Math.floor(y / 100), c = y % 100, d = Math.floor(b / 4), e = b % 4;
+  const f = Math.floor((b + 8) / 25), g = Math.floor((b - f + 1) / 3);
+  const h = (19 * a + b - d - g + 15) % 30, i = Math.floor(c / 4), k = c % 4;
+  const l = (32 + 2 * e + 2 * i - h - k) % 7, mm = Math.floor((a + 11 * h + 22 * l) / 451);
+  const man = Math.floor((h + l - 7 * mm + 114) / 31), dag = ((h + l - 7 * mm + 114) % 31) + 1;
+  return Date.UTC(y, man - 1, dag);
+}
+function helgdagar(y) {
+  const p = pask(y), dag = 86400000, r = {};
+  const satt = (t, namn) => { const x = new Date(t); r[x.getUTCMonth() + '-' + x.getUTCDate()] = namn; };
+  satt(Date.UTC(y, 0, 1), 'Nyårsdagen');
+  satt(Date.UTC(y, 0, 6), 'Trettondedag jul');
+  satt(p - 2 * dag, 'Långfredag');
+  satt(p, 'Påskdag');
+  satt(p + dag, 'Annandag Påsk');
+  satt(Date.UTC(y, 4, 1), 'Första maj');
+  satt(p + 39 * dag, 'Kr. himmelsf dag');
+  satt(p + 49 * dag, 'Pingstdagen');
+  satt(Date.UTC(y, 5, 6), 'Nationaldag');
+  for (let d = 20; d <= 26; d++) if (new Date(Date.UTC(y, 5, d)).getUTCDay() === 6) satt(Date.UTC(y, 5, d), 'Midsommardag');
+  for (let i = 0; i < 7; i++) { const t = Date.UTC(y, 9, 31) + i * dag; if (new Date(t).getUTCDay() === 6) satt(t, 'Alla helgons dag'); }
+  satt(Date.UTC(y, 11, 25), 'Juldagen');
+  satt(Date.UTC(y, 11, 26), 'Annandag jul');
+  return r;
+}
+
+const lagring = (() => {
+  try {
+    const ls = localStorage; ls.setItem('__t', '1'); ls.removeItem('__t');
+    return { getItem: k => ls.getItem(k), setItem: (k, v) => ls.setItem(k, v), removeItem: k => ls.removeItem(k),
+             nycklar: () => Array.from({ length: ls.length }, (_, i) => ls.key(i)) };
+  } catch (e) {
+    const m = {};
+    return { getItem: k => (k in m ? m[k] : null), setItem: (k, v) => { m[k] = String(v); }, removeItem: k => { delete m[k]; },
+             nycklar: () => Object.keys(m) };
+  }
+})();
+let cur = { ...FORSTA };
+let mittLag = parseInt(lagring.getItem('o3-lag') || '0', 10);
+
+const el = id => document.getElementById(id);
+const pad = n => String(n).padStart(2, '0');
+
+function fyllManadsval() {
+  const s = el('valjManad'); s.innerHTML = '';
+  for (let y = FORSTA.y, m = FORSTA.m; y < SISTA.y || (y === SISTA.y && m <= SISTA.m); m++) {
+    if (m > 11) { m = 0; y++; }
+    const o = document.createElement('option');
+    o.value = y + '-' + m; o.textContent = MANADER[m] + ' ' + y; s.appendChild(o);
+    if (y === SISTA.y && m === SISTA.m) break;
+  }
+}
+
+function ritaManad() {
+  const { y, m } = cur;
+  el('valjManad').value = y + '-' + m;
+  el('manadsrubrik').textContent = MANADER[m] + ' ' + y;
+  el('foreg').disabled = (y === FORSTA.y && m === FORSTA.m);
+  el('nasta').disabled = (y === SISTA.y && m === SISTA.m);
+
+  const helg = helgdagar(y);
+  const antal = new Date(Date.UTC(y, m + 1, 0)).getUTCDate();
+  el('helgtext').textContent = Object.keys(helg)
+    .filter(k => +k.split('-')[0] === m)
+    .map(k => +k.split('-')[1])
+    .sort((a, b) => a - b)
+    .map(d => d + ' ' + helg[m + '-' + d]).join('  ');
+
+  el('lagrad').innerHTML = [1,2,3,4,5,6,7].map(k => `<th class="lagnr${k === mittLag ? ' mittlag' : ''}">${k}</th>`).join('');
+
+  const nu = new Date();
+  const idag = nu.getFullYear() === y && nu.getMonth() === m ? nu.getDate() : 0;
+  const kropp = el('manadskropp'); kropp.innerHTML = '';
+  for (let d = 1; d <= antal; d++) {
+    const vd = new Date(Date.UTC(y, m, d)).getUTCDay();
+    const tr = document.createElement('tr');
+    const rod = vd === 0 || helg[m + '-' + d];
+    if (rod) tr.classList.add('rod');
+    if (vd === 1 && d !== 1) tr.classList.add('veckostart');
+    if (d === idag) tr.classList.add('idag');
+    let html = '';
+    if (d === 1 || vd === 1) {
+      const kvar = Math.min(vd === 0 ? 1 : 8 - vd, antal - d + 1);
+      html += `<td class="v" rowspan="${kvar}">${isoVecka(y, m, d)}</td>`;
+    }
+    html += `<td class="dat">${d}</td><td class="dag">${DAGAR[vd]}</td>`;
+    for (let k = 1; k <= 7; k++) html += `<td class="s${k === mittLag ? ' mittlag' : ''}">${skift(y, m, d, k)}</td>`;
+    const nyckel = `o3-not-${y}-${pad(m + 1)}-${pad(d)}`;
+    html += `<td class="not"><input data-nyckel="${nyckel}" aria-label="Notering ${d} ${MANADER[m]}"></td>`;
+    tr.innerHTML = html;
+    const inp = tr.querySelector('input');
+    inp.value = lagring.getItem(nyckel) || '';
+    inp.addEventListener('input', () => {
+      if (inp.value) lagring.setItem(nyckel, inp.value); else lagring.removeItem(nyckel);
+    });
+    kropp.appendChild(tr);
+  }
+}
+
+function ritaRotation() {
+  const kropp = el('rotationskropp'); kropp.innerHTML = '';
+  // Veckorad 1 = DDD-EEE, som i häftet. Lag 1:s rad 1 börjar måndag 2026-12-28 (dagindex 27).
+  const ord = 'DDD-EEENN--FFFEENN---FFEENNN--FFd---------DDDDD--';
+  for (let v = 0; v < 7; v++) {
+    const tr = document.createElement('tr');
+    tr.innerHTML = `<th>Vecka ${v + 1}</th>` + [...ord.slice(v * 7, v * 7 + 7)].map(c => `<td>${c === 'd' ? '(D)' : c}</td>`).join('');
+    kropp.appendChild(tr);
+  }
+  const t = el('lagveckaText');
+  const nu = new Date();
+  const n = dagIndex(nu.getFullYear(), nu.getMonth(), nu.getDate());
+  if (mittLag && n >= 0) {
+    // Måndagen i aktuell vecka, räknat i rotationen för mitt lag
+    const mandag = n - ((new Date(Date.UTC(nu.getFullYear(), nu.getMonth(), nu.getDate())).getUTCDay() + 6) % 7);
+    const v = ((Math.floor((mandag - 27 - (mittLag - 1) * 7) / 7) % 7) + 7) % 7;
+    kropp.children[v].classList.add('mittvecka');
+    t.textContent = `Skiftlag ${mittLag} går vecka ${v + 1} den här veckan.`;
+  } else {
+    t.textContent = mittLag ? '' : 'Välj ditt lag under Månad för att se vilken vecka du går nu.';
+  }
+}
+
+function byt(steg) {
+  let { y, m } = cur; m += steg;
+  if (m < 0) { m = 11; y--; } if (m > 11) { m = 0; y++; }
+  if (y < FORSTA.y || (y === FORSTA.y && m < FORSTA.m)) return;
+  if (y > SISTA.y || (y === SISTA.y && m > SISTA.m)) return;
+  cur = { y, m }; ritaManad();
+}
+function tillIdag() {
+  const nu = new Date(); let y = nu.getFullYear(), m = nu.getMonth();
+  if (y < FORSTA.y || (y === FORSTA.y && m < FORSTA.m)) ({ y, m } = FORSTA);
+  if (y > SISTA.y || (y === SISTA.y && m > SISTA.m)) ({ y, m } = SISTA);
+  cur = { y, m }; ritaManad();
+}
+
+el('foreg').onclick = () => byt(-1);
+el('nasta').onclick = () => byt(1);
+el('idag').onclick = tillIdag;
+el('valjManad').onchange = e => { const [y, m] = e.target.value.split('-').map(Number); cur = { y, m }; ritaManad(); };
+el('valjLag').value = String(mittLag);
+el('valjLag').onchange = e => { mittLag = +e.target.value; lagring.setItem('o3-lag', mittLag); ritaManad(); ritaRotation(); };
+
+document.querySelectorAll('nav.flikar button').forEach(b => b.onclick = () => {
+  document.querySelectorAll('nav.flikar button').forEach(x => x.classList.toggle('aktiv', x === b));
+  ['manad', 'rotation'].forEach(v => el('vy-' + v).classList.toggle('dold', v !== b.dataset.vy));
+});
+
+let sx = null, sy = null;
+el('vy-manad').addEventListener('touchstart', e => { sx = e.touches[0].clientX; sy = e.touches[0].clientY; }, { passive: true });
+el('vy-manad').addEventListener('touchend', e => {
+  if (sx === null || e.target.tagName === 'INPUT') return;
+  const dx = e.changedTouches[0].clientX - sx, dy = e.changedTouches[0].clientY - sy;
+  if (Math.abs(dx) > 60 && Math.abs(dx) > 2 * Math.abs(dy)) byt(dx < 0 ? 1 : -1);
+  sx = null;
+});
+document.addEventListener('keydown', e => {
+  if (e.target.tagName === 'INPUT') return;
+  if (e.key === 'ArrowLeft') byt(-1);
+  if (e.key === 'ArrowRight') byt(1);
+});
+
+// Säkerhetskopia av anteckningarna – filen sparas bara på användarens egen enhet
+function allaNoteringar() {
+  const ut = {};
+  for (const k of lagring.nycklar()) if (k.startsWith('o3-not-')) ut[k.slice(7)] = lagring.getItem(k);
+  return ut;
+}
+function visaStatus(text, fel) {
+  const s = el('backupStatus'); s.textContent = text; s.style.color = fel ? '#b00020' : '#2a6e2a';
+}
+el('sparaNot').onclick = () => {
+  const data = allaNoteringar(), antal = Object.keys(data).length;
+  if (!antal) { visaStatus('Det finns inga anteckningar att spara.', true); return; }
+  const blob = new Blob([JSON.stringify({ typ: 'skiftschema-o3-anteckningar', version: 1, anteckningar: data }, null, 1)], { type: 'application/json' });
+  const a = document.createElement('a');
+  const nu = new Date();
+  a.href = URL.createObjectURL(blob);
+  a.download = `skiftschema-anteckningar-${nu.getFullYear()}-${pad(nu.getMonth() + 1)}-${pad(nu.getDate())}.json`;
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+  visaStatus(`${antal} ${antal === 1 ? "anteckning sparad" : "anteckningar sparade"} till fil.`);
+};
+el('laddaNot').onclick = () => el('filNot').click();
+el('filNot').onchange = async e => {
+  const fil = e.target.files[0]; e.target.value = '';
+  if (!fil) return;
+  try {
+    const json = JSON.parse(await fil.text());
+    const data = json && json.typ === 'skiftschema-o3-anteckningar' ? json.anteckningar : null;
+    if (!data || typeof data !== 'object') throw new Error();
+    let antal = 0;
+    for (const [datum, text] of Object.entries(data)) {
+      if (/^\d{4}-\d{2}-\d{2}$/.test(datum) && typeof text === 'string' && text) { lagring.setItem('o3-not-' + datum, text); antal++; }
+    }
+    ritaManad();
+    visaStatus(`${antal} ${antal === 1 ? "anteckning återställd" : "anteckningar återställda"}.`);
+  } catch (err) {
+    visaStatus('Filen kunde inte läsas. Välj en fil som sparats härifrån.', true);
+  }
+};
+
+fyllManadsval();
+tillIdag();
+ritaRotation();
+</script>
+</body>
+</html>
